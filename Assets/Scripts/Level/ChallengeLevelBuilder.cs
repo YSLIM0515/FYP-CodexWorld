@@ -1,17 +1,9 @@
-// Codex World — Challenge mode runtime level builder
-// Turns a generated ChallengeMap into a real level root the existing game loop
-// can play: LevelDefinition on the root, ground tiles under "Tiles", CellMarker
-// clones for obstacles/goal/spawn. Visual prototypes (tile, obstacle, goal,
-// spawn) are cloned from a scene-authored beginner level so the art style
-// matches without any new assets. ChallengeLevelData keeps the map + path tile
-// renderers for the hint system's route glow.
-
 using System.Collections.Generic;
 using UnityEngine;
 
 public class ChallengeLevelData : MonoBehaviour
 {
-    public ChallengeMap Map;                                  // runtime only (not serialized)
+    public ChallengeMap Map;                                  // runtime only 
     public List<Renderer> PathTiles = new List<Renderer>();   // renderers on the optimal route
 }
 
@@ -19,7 +11,6 @@ public static class ChallengeLevelBuilder
 {
     public static LevelDefinition Build(ChallengeMap map, int index, LevelDefinition template, Transform parent)
     {
-        // ---- prototypes from the template level ----
         Transform tileProtoA = null, tileProtoB = null;
         var templateTiles = template.transform.Find("Tiles");
         if (templateTiles != null && templateTiles.childCount > 0)
@@ -76,12 +67,10 @@ public static class ChallengeLevelBuilder
                 }
             }
 
-        // ---- markers (clones carry their CellMarker + visuals) ----
+
         foreach (var cell in map.Obstacles)
         {
             var ob = Clone(obstacleProto, root.transform, cell, "Obstacle");
-            // Give each obstacle a unique crystal so a sector is not a field of
-            // identical copies (seed is stable per cell + map).
             var cb = ob.GetComponent<CorruptedBlock>();
             if (cb != null) cb.Randomize(cell.x * 7919 + cell.y * 104729 + index * 613);
         }
@@ -90,7 +79,7 @@ public static class ChallengeLevelBuilder
         var spawnMarker = spawn.GetComponentInChildren<CellMarker>(true);
         if (spawnMarker != null) spawnMarker.spawnFacing = map.SpawnFacing;
 
-        root.SetActive(false); // GameController activates the current level
+        root.SetActive(false);
         return def;
     }
 

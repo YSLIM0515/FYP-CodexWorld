@@ -1,5 +1,3 @@
-// Codex World — Challenge mode map generator 
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,11 +7,11 @@ public class ChallengeMap
     public Vector2Int Spawn, Goal;
     public Facing SpawnFacing;
     public HashSet<Vector2Int> Obstacles = new HashSet<Vector2Int>();
-    public List<Vector2Int> Path = new List<Vector2Int>();   // optimal route cells (for the glow hint)
+    public List<Vector2Int> Path = new List<Vector2Int>();   // optimal route cells
     public List<CommandToken> Solution = new List<CommandToken>(); // compressed optimal program
     public List<CommandType> Flat = new List<CommandType>();  // the same route before compression
-    public int OptimalTokens;   // compressed token count (3-star target)
-    public int SequenceTokens;  // flat move/turn token count (must exceed Budget)
+    public int OptimalTokens;   // compressed token count 
+    public int SequenceTokens;  // flat move/turn token count
     public int Budget;          // hard command limit per run
     public string Archetype;
     public int Seed;
@@ -28,7 +26,7 @@ public static class ChallengeGenerator
     {
         var rng = new System.Random(seed);
         var archetypes = new List<string> { "Serpentine", "Spiral", "Minefield", "Maze", "Gauntlet" };
-        // Shuffle so every run has a different map order.
+        // Shuffle so every run has a different map order
         for (int i = archetypes.Count - 1; i > 0; i--)
         {
             int j = rng.Next(i + 1);
@@ -44,8 +42,6 @@ public static class ChallengeGenerator
     static ChallengeMap GenerateMap(string archetype, int mapSeed, int runSeed)
     {
         ChallengeMap best = null;
-        // Retry with fresh sub-seeds until the dual-optimal rule holds; keep the
-        // most compression-demanding candidate as a fallback so we never hang.
         for (int attempt = 0; attempt < 60; attempt++)
         {
             var rng = new System.Random(mapSeed + attempt * 7919);
@@ -58,7 +54,7 @@ public static class ChallengeGenerator
                 best = map;
             if (map.SequenceTokens - map.OptimalTokens >= MinCompressionGain) return map;
         }
-        return best; // relaxed fallback — still solvable, just less compression gain
+        return best; 
     }
 
 
@@ -74,7 +70,6 @@ public static class ChallengeGenerator
         }
     }
 
-    // Boustrophedon corridors: wall rows with alternating end gaps force S-bends.
     static ChallengeMap Serpentine(System.Random rng)
     {
         int w = 9 + rng.Next(3), h = 7 + (rng.Next(2) * 2); // odd corridor count
@@ -94,8 +89,8 @@ public static class ChallengeGenerator
 
     static ChallengeMap Spiral(System.Random rng)
     {
-        int n = 9 + (rng.Next(2) * 2); // 9 or 11, square
-        bool mirrored = rng.Next(2) == 0; // half the runs spiral the other way
+        int n = 9 + (rng.Next(2) * 2); 
+        bool mirrored = rng.Next(2) == 0; 
         var m = new ChallengeMap
         {
             Width = n,
@@ -128,7 +123,6 @@ public static class ChallengeGenerator
         return Finalize(m);
     }
 
-    // Open field, obstacles scattered on and around the diagonal ideal line.
     static ChallengeMap Minefield(System.Random rng)
     {
         int w = 9 + rng.Next(3), h = 9 + rng.Next(3);
@@ -139,7 +133,6 @@ public static class ChallengeGenerator
         return Finalize(m);
     }
 
-    // Dense random walls
     static ChallengeMap Maze(System.Random rng)
     {
         int w = 9 + rng.Next(3), h = 9 + rng.Next(3);
@@ -150,7 +143,6 @@ public static class ChallengeGenerator
         return Finalize(m);
     }
 
-    // Left half serpentine walls, right half minefield — everything combined.
     static ChallengeMap Gauntlet(System.Random rng)
     {
         int w = 11, h = 9;
@@ -180,19 +172,13 @@ public static class ChallengeGenerator
 
     static readonly Vector2Int[] Dirs = { new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0) };
 
-    // Fills Path / Solution / token counts. False when unreachable.
-    // The three actions cost one command each, so BFS stays optimal whatever order
-    // they are expanded in - but the *shape* of the route it finds changes, and a
-    // more regular route compresses into fewer loop tokens. Trying every order and
-    // keeping the best compression costs six cheap searches on an 11x11 grid.
-    // 0 = move forward, 1 = turn left, 2 = turn right.
     static readonly int[][] ExpandOrders =
     {
         new[] { 0, 1, 2 }, new[] { 0, 2, 1 }, new[] { 1, 0, 2 },
         new[] { 1, 2, 0 }, new[] { 2, 0, 1 }, new[] { 2, 1, 0 },
     };
 
-    // Generation keeps the original expansion order, so generated maps are unchanged.
+
     static bool Solve(ChallengeMap m) => Solve(m, 0);
 
     static bool Solve(ChallengeMap m, int order)
@@ -218,7 +204,7 @@ public static class ChallengeGenerator
             bool reachedGoal = false;
             foreach (int act in ExpandOrders[order])
             {
-                if (act == 0) // move forward
+                if (act == 0)
                 {
                     var np = p + Dirs[f];
                     if (np.x >= 0 && np.x < W && np.y >= 0 && np.y < H && !m.Obstacles.Contains(np) && prev[Idx(np, f)] < 0)
@@ -228,7 +214,7 @@ public static class ChallengeGenerator
                         q.Enqueue((np, f));
                     }
                 }
-                else // turn left (1) or right (2)
+                else 
                 {
                     int nf = act == 1 ? (f + 3) % 4 : (f + 1) % 4;
                     if (prev[Idx(p, nf)] < 0)
@@ -243,7 +229,6 @@ public static class ChallengeGenerator
         }
         if (goalIdx < 0) return false;
 
-        // Reconstruct the flat command list and route cells.
         var flat = new List<CommandType>();
         var cells = new List<Vector2Int>();
         int node = goalIdx;
@@ -267,15 +252,8 @@ public static class ChallengeGenerator
         return true;
     }
 
-    // Solves any grid with the same BFS + loop compression the generator uses,
-    // so a hand-authored beginner level can be solved too. Returns null when the
-    // beacon is unreachable. allowLoops=false hands back the flat route, which is
-    // what a Sequence Valley level's palette can actually express.
     public static List<CommandToken> SolveGrid(GridState grid, bool allowLoops)
     {
-        // Without loops every route of minimum length costs the same, so one
-        // search is enough. With loops the route's shape decides how well it
-        // compresses, so try each expansion order and keep the shortest program.
         int orders = allowLoops ? ExpandOrders.Length : 1;
         List<CommandToken> best = null;
 
@@ -291,7 +269,7 @@ public static class ChallengeGenerator
             };
             foreach (var cell in grid.Obstacles) m.Obstacles.Add(cell);
 
-            if (!Solve(m, order)) return null; // unreachable regardless of order
+            if (!Solve(m, order)) return null; 
 
             List<CommandToken> candidate;
             if (allowLoops)
@@ -315,7 +293,7 @@ public static class ChallengeGenerator
     {
         int n = flat.Count;
         var cost = new int[n + 1, n + 1];
-        var kind = new int[n + 1, n + 1];   // 0 flat, 1 split at aux, 2 repeat aux times
+        var kind = new int[n + 1, n + 1];   
         var aux = new int[n + 1, n + 1];
 
         for (int len = 1; len <= n; len++)

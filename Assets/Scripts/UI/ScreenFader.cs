@@ -1,18 +1,9 @@
-// Codex World — scene transition fader
-// Lives on the ScreenFade overlay (black Image + Animator). The Animator plays
-// FadeIn automatically on scene load; LoadScene() plays the FadeOut state
-// ('Out' trigger), blocks clicks while the screen darkens, then switches
-// scene. Falls back to an instant load when no fader exists in the scene.
-// Uses unscaled time so the fade still works if the game is paused.
-
 using System.Collections;
 using UnityEngine;
 
 public class ScreenFader : MonoBehaviour
 {
     public static ScreenFader Instance;
-
-    [Tooltip("Seconds to wait for the FadeOut animation before loading.")]
     public float fadeOutTime = 0.35f;
 
     Animator _anim;
@@ -43,10 +34,10 @@ public class ScreenFader : MonoBehaviour
     IEnumerator FadeThenLoad(string sceneName)
     {
         _leaving = true;
-        if (_img != null) _img.raycastTarget = true; // swallow clicks mid-transition
+        if (_img != null) _img.raycastTarget = true; 
         if (_anim != null) _anim.SetTrigger("Out");
         yield return new WaitForSecondsRealtime(fadeOutTime);
-        Time.timeScale = 1f; // in case we left from a paused game
+        Time.timeScale = 1f;
         UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
     }
 }

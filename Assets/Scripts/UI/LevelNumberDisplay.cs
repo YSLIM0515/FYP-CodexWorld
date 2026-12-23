@@ -1,11 +1,3 @@
-// Codex World — Pixel level number on the profile card
-// Renders the player's level using the Number.png digit sprites (Number_0..9)
-// instead of plain text, fitted inside the card's level frame. The level comes
-// from total XP (same rule as MainMenuController: level = XP / xpPerLevel + 1),
-// so it ticks up whenever the player crosses a level-up XP threshold. Refresh()
-// runs on enable (the menu reloads on return from a level, so XP is current)
-// and can also be called by MainMenuController after awarding XP.
-
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -32,9 +24,6 @@ public class LevelNumberDisplay : MonoBehaviour
         int seen = PlayerPrefs.GetInt(SeenKey, 0);
         if (seen > 0 && level > seen && isActiveAndEnabled)
         {
-            // Wait out the scene fade so the pulse is actually visible; the
-            // seen-level is only stored once the pulse really fires, so an
-            // interrupted pulse retries on the next menu visit.
             StopAllCoroutines();
             StartCoroutine(PulseSoon(level));
             return;
@@ -56,10 +45,9 @@ public class LevelNumberDisplay : MonoBehaviour
 
         string s = Mathf.Max(0, value).ToString();
         int slots = digitSlots.Length;
-        // Right-align: rightmost slot = last digit; unused left slots hide.
         for (int i = 0; i < slots; i++)
         {
-            var slot = digitSlots[slots - 1 - i]; // fill from the right
+            var slot = digitSlots[slots - 1 - i]; 
             if (slot == null) continue;
             if (i < s.Length)
             {
@@ -69,8 +57,6 @@ public class LevelNumberDisplay : MonoBehaviour
             }
             else
             {
-                // Toggle the object (not just the Image) so a layout group
-                // re-centers the remaining digits.
                 slot.gameObject.SetActive(false);
             }
         }

@@ -1,16 +1,9 @@
-// Codex World — One achievement card on the achievements screen.
-// Holds the card's visual parts; Apply() switches between the locked look
-// (grey frame, dimmed icon, padlock) and the unlocked look (tier frame,
-// full-color icon). Driven by AchievementsScreen.Refresh().
-
 using UnityEngine;
 using UnityEngine.UI;
 
 public class AchievementCard : MonoBehaviour
 {
-    [Tooltip("Index into AchievementManager.Defs.")]
     public int index;
-
     public Image frame;
     public Sprite lockedFrameSprite;
     public Sprite unlockedFrameSprite;   // tier-colored frame
@@ -20,8 +13,6 @@ public class AchievementCard : MonoBehaviour
     public Text descText;
     public Color unlockedNameColor = new Color(1f, 0.8f, 0.2f);
 
-    // Light enough for ~4.5:1 contrast on the dark card (WCAG 1.4.3) while
-    // still clearly reading as "locked" next to unlocked cards.
     static readonly Color LockedIcon = new Color(0.44f, 0.47f, 0.53f, 1f);
     static readonly Color LockedText = new Color(0.68f, 0.72f, 0.78f, 1f);
     static readonly Color LightText = new Color(0.88f, 0.94f, 1f, 1f);

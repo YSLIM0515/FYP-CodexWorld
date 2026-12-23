@@ -1,46 +1,37 @@
-// Codex World — HUD binder (scene-authored UI)
-// The canvas, texts, and buttons are real objects in the hierarchy — restyle
-// or rearrange them freely in the Scene view. This component just holds
-// references to them; each button's behaviour is configured in its OnClick()
-// list in the Inspector, targeting GameController's public handlers.
-// Layout (per the in-game concept): top bar (level | map name, XP, objective +
-// star conditions, settings gear), right-side command palette + queue panel,
-// and two centered result overlays (LEVEL COMPLETE! / TRY AGAIN!).
-
 using UnityEngine;
 using UnityEngine.UI;
 
 public class GameUI : MonoBehaviour
 {
-    [Header("Top Bar")]
-    public Text title;              // "LEVEL 01  |  FIRST STEPS"
+    //Top Bar
+    public Text title;          
     public Text xpText;
     public Text objectiveText;
     public Text starConditionText;  // how to earn all 3 stars
-    public Text levelLabel;         // "Level 1 / 9" nav readout
+    public Text levelLabel;         // Level 1 to 9 nav readout
     public Button settingsButton;   // opens the SettingsPanel
 
-    [Header("Texts")]
+    //Texts
     public Text story;
     public Text status;
     public Text queueText;
 
-    [Header("Basic Command Buttons")]
+   //Basic Command Buttons
     public Button moveForwardButton;
     public Button turnLeftButton;
     public Button turnRightButton;
 
-    [Header("Loop Buttons")]
+    //Loop Button
     public Button loop2Button;
     public Button loop3Button;
     public Button loop4Button;
     public Button endBlockButton;
 
-    [Header("Conditional Buttons")]
+    //Conditional Buttons
     public Button ifObstacleButton;
     public Button ifClearButton;
 
-    [Header("Control Buttons")]
+    //Control Buttons
     public Button runButton;
     public Button undoButton;
     public Button clearButton;
@@ -49,13 +40,11 @@ public class GameUI : MonoBehaviour
     public Button nextLevelButton;  // inside the win panel
     public Button resetSaveButton;
     public Button retryButton;      // inside the fail panel
-    public Button returnButton;     // inside the fail panel (back to main menu)
-
-    [Header("Groups (shown/hidden per level)")]
+    public Button returnButton;     // inside the fail panel
     public GameObject loopRow;
     public GameObject conditionalRow;
 
-    [Header("Result Panels")]
+    //Result Panels
     public GameObject winPanel;
     public Text winMessage;
     public Text winXPText;
@@ -91,8 +80,6 @@ public class GameUI : MonoBehaviour
                 if (winStars[i] != null) winStars[i].color = i < stars ? StarOn : StarOff;
         if (winMessage != null) winMessage.text = message;
         if (winXPText != null) winXPText.text = xpGained > 0 ? $"XP AWARDED   +{xpGained} XP" : "Already completed - no new XP";
-        // Always keep an exit on the win panel: NEXT LEVEL mid-game, MAIN MENU
-        // after the final level (both go through GameController.GoNext).
         ShowNextButton(true);
         if (nextLevelButton != null)
         {
@@ -120,20 +107,10 @@ public class GameUI : MonoBehaviour
         if (nextLevelButton != null) nextLevelButton.gameObject.SetActive(show);
     }
 
-    // ---------------- Status & readouts ----------------
 
-    // Status messages lead with a glyph so success/failure survives without
-    // colour: red and green are the pair red-green colour blindness cannot
-    // separate, and this line is the game's main feedback channel (WCAG 1.4.1 —
-    // colour must never be the only carrier of meaning). Colour-blind mode also
-    // swaps that pair for the cyan/amber used on the board.
     string _statusGlyph = ">", _statusMsg = "";
     int _statusKind;   // 0 neutral, 1 good, 2 bad
 
-    // Plain ASCII on purpose: the check/cross marks were not in either project
-    // font and came from an OS fallback face, so they rendered in a different
-    // typeface (and would vanish on a platform without that fallback). The
-    // bracketed forms also suit the game's terminal theme.
     public void SetStatus(string msg) => ShowStatus(">", msg, 0);
     public void SetStatusGood(string msg) => ShowStatus("[OK]", msg, 1);
     public void SetStatusBad(string msg) => ShowStatus("[X]", msg, 2);
@@ -146,8 +123,6 @@ public class GameUI : MonoBehaviour
         RefreshStatus();
     }
 
-    // Re-applies the current message in the current palette; also called when
-    // colour-blind mode is toggled so the visible line updates immediately.
     public void RefreshStatus()
     {
         if (status == null) return;

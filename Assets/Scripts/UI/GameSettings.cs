@@ -1,13 +1,3 @@
-// Codex World — Settings store (PlayerPrefs-backed)
-// Holds the game's user settings and persists them, the same lightweight way
-// ProgressManager stores XP. The SettingsPanel UI reads/writes these values;
-// audio and display systems can read them later. Keys:
-//   cw_set_master / music / sfx  (float 0..1) volume levels
-//   cw_set_resw / resh           (int)  chosen screen resolution
-//   cw_set_full                  (0/1)  fullscreen
-//   cw_set_lang                  (int)  language option index
-//   cw_set_cb                    (0/1)  colour-blind mode
-
 using UnityEngine;
 
 public static class GameSettings
@@ -25,7 +15,6 @@ public static class GameSettings
     public static int ResWidth, ResHeight, Language;
     public static bool Fullscreen, ColorBlind;
 
-    // Reads saved values (or defaults) into memory and applies them.
     public static void Load()
     {
         Master = PlayerPrefs.GetFloat(KMaster, DefMaster);
@@ -40,7 +29,6 @@ public static class GameSettings
         ApplyAccessibility();
     }
 
-    // Writes the current in-memory values and applies them.
     public static void Save()
     {
         PlayerPrefs.SetFloat(KMaster, Master);
@@ -57,7 +45,6 @@ public static class GameSettings
         ApplyDisplay();
     }
 
-    // Resets in-memory values to defaults (not saved until Save()).
     public static void RestoreDefaults()
     {
         Master = DefMaster;
@@ -81,7 +68,6 @@ public static class GameSettings
         SetMixerVolume("SFXVol", Sfx);
     }
 
-    // Sliders are linear 0..1; mixer attenuation is dB (-80 dB = silence).
     public static void SetMixerVolume(string param, float linear)
     {
         if (Mixer != null)

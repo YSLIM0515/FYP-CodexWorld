@@ -1,9 +1,3 @@
-// Codex World — Achievement definitions & persistence
-// 18 coding-themed achievements (6 per tier, indexes 0-5 Bronze, 6-11 Silver,
-// 12-17 Gold). All locked by default. GameController unlocks them when the
-// player meets the condition; AchievementsScreen reads the state to render.
-// Keys: cw_ach_{i} (0/1), cw_ach_time_{i} ("yyyy-MM-dd HH:mm"), cw_ach_fails (int).
-
 using UnityEngine;
 
 public static class AchievementManager
@@ -17,7 +11,7 @@ public static class AchievementManager
         public Def(string n, string d, Tier t) { Name = n; Desc = d; Tier = t; }
     }
 
-    // Order matches the icon grid in AchievementUI.png (18 icons).
+    // Order matches the icon grid in AchievementUI.png
     public static readonly Def[] Defs =
     {
         new Def("Hello World", "Solve your first puzzle.", Tier.Bronze),
@@ -43,7 +37,7 @@ public static class AchievementManager
     public static bool IsUnlocked(int i) => PlayerPrefs.GetInt($"cw_ach_{i}", 0) == 1;
     public static string UnlockTime(int i) => PlayerPrefs.GetString($"cw_ach_time_{i}", "");
 
-    // Returns true only when newly unlocked (so callers can announce it once).
+    // Returns true only when newly unlocked
     public static bool Unlock(int i)
     {
         if (i < 0 || i >= Defs.Length || IsUnlocked(i)) return false;
@@ -60,7 +54,7 @@ public static class AchievementManager
         return c;
     }
 
-    // Most recently unlocked indexes, newest first (timestamp format sorts as text).
+    // Most recently unlocked indexes, newest first 
     public static int[] Recent(int max)
     {
         var list = new System.Collections.Generic.List<int>();

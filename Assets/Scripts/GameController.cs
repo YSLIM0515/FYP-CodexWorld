@@ -1,5 +1,3 @@
-// Codex World — Game controller
-
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -47,23 +45,21 @@ public class GameController : MonoBehaviour
     LevelDefinition _level;
     readonly List<CommandToken> _queue = new List<CommandToken>();
     bool _isRunning;
-    bool _failedThisLevel; // third star = no failed runs on this level
-    bool _clearedQueueThisLevel; // for the Refactorer achievement
-    float _levelStartTime;       // for the Quick Thinker achievement
-    int _attempts;               // runs on this level (analytics)
-    TutorialGuide _tutorial;     // contextual lessons, found once per scene
+    bool _failedThisLevel; 
+    bool _clearedQueueThisLevel;
+    float _levelStartTime;       
+    TutorialGuide _tutorial;     
 
-    // Challenge mode state (cw_mode == 1): 5 generated maps, roguelike run.
+    // Challenge mode state
     bool _challenge;
     ChallengeMap[] _challengeMaps;
-    int _challengeUnlocked;      // highest reachable map this run
-    int _hintTokens = 3;         // per-run hint budget
-    int _hintTier;               // next hint tier on this map (0..2)
-    bool _hintUsedThisMap;       // any hint caps the map at 2 stars
-    bool _freeHint;              // granted after 2 fails on the same map
+    int _challengeUnlocked;     
+    int _hintTokens = 3;        
+    int _hintTier;             
+    bool _hintUsedThisMap;      
+    bool _freeHint;             
     int _failsThisMap;
 
-    // Run-wide challenge totals, for the end-of-run summary.
     int _runStars;
     int _runCleared;
     int _runHints;
@@ -91,8 +87,7 @@ public class GameController : MonoBehaviour
         LoadLevel(start);
     }
 
-    // Generates a fresh 5-map run (new seed every entry) and swaps the level
-    // array for the generated roots; beginner progress is never written to.
+
     void SetupChallenge()
     {
         var template = levels[levels.Length - 1];
@@ -126,7 +121,6 @@ public class GameController : MonoBehaviour
         _failedThisLevel = false;
         _clearedQueueThisLevel = false;
         _levelStartTime = Time.time;
-        _attempts = 0;
         _levelIndex = index;
         _level = levels[index];
 
@@ -152,7 +146,6 @@ public class GameController : MonoBehaviour
         UpdateQueueText();
         ui.SetStatus("Build a command sequence, then press RUN.  (Left-drag rotates camera, right-drag moves view, scroll zooms)");
 
-        // Challenge extras: per-map hint state + budget briefing + HINT button.
         _failsThisMap = 0;
         _hintTier = 0;
         _hintUsedThisMap = false;
@@ -164,17 +157,13 @@ public class GameController : MonoBehaviour
             ui.SetStatus($"CHALLENGE {index + 1}/5 - budget {CurrentBudget} commands (optimal {_level.optimalTokens}). Compress with loops and logic!");
         }
 
-        // Contextual tutorial: teaches whatever this level just unlocked.
         if (_tutorial == null) _tutorial = FindAnyObjectByType<TutorialGuide>();
         if (_tutorial != null) _tutorial.OnLevelLoaded(_level, _challenge);
 
-        // Repaint for colour-blind mode: this level's objects (or a freshly
-        // built challenge map) only just became active.
         ColorBlindMode.Refresh();
     }
 
-    // Burst of particles on the goal tile, so the win lands in the world and
-    // not only in the UI panel.
+
     void PlayWinEffect()
     {
         if (winEffect == null || _level == null) return;
@@ -183,7 +172,7 @@ public class GameController : MonoBehaviour
             if (marker.type == CellType.Goal) { goal = marker.transform; break; }
         if (goal == null) return;
         var fx = Instantiate(winEffect, goal.position + Vector3.up * 0.6f, Quaternion.identity);
-        Destroy(fx, 6f); // safety net; CFXR prefabs also self-destruct
+        Destroy(fx, 6f);
     }
 
     public void GoPrev()
@@ -196,12 +185,8 @@ public class GameController : MonoBehaviour
     {
         if (_isRunning) return;
         int target = _levelIndex + 1;
-        // Past the final level (win panel "MAIN MENU" button, or nav at the end)
-        // — the run is complete, so send the player home.
         if (target >= levels.Length)
         {
-            // A finished challenge run leaves no saved progress, so show the
-            // summary before leaving — otherwise the run vanishes without trace.
             if (_challenge && challengeSummary != null)
             {
                 ui.HideResultPanels();
@@ -220,13 +205,7 @@ public class GameController : MonoBehaviour
         LoadLevel(target);
     }
 
-    // ---------------- Presentation shortcuts ----------------
-    // Driven by PresenterKeys, never wired to a button. They exist so a level can
-    // be solved on demand during a timed presentation.
-
-    // Fills the queue with a correct program for the current level. Challenge maps
-    // already carry the solver's compressed answer; beginner levels are authored,
-    // so they get solved on the spot with the same BFS + compression.
+    // ----------------Hidden shortcuts Key----------------
     public void AutoSolve()
     {
         if (_isRunning || _level == null) return;
@@ -242,8 +221,6 @@ public class GameController : MonoBehaviour
         _queue.AddRange(solution);
         UpdateQueueText();
 
-        // Say up front what this will score, so a 2-star result is never a
-        // surprise mid-presentation. The third star also needs no failed run here.
         if (_queue.Count > _level.optimalTokens)
             ui.SetStatusBad($"Auto-solve: {_queue.Count} blocks, optimal is {_level.optimalTokens} - this will score 2 stars.");
         else if (_failedThisLevel)
@@ -252,7 +229,7 @@ public class GameController : MonoBehaviour
             ui.SetStatusGood($"Auto-solve: {_queue.Count} blocks - optimal, 3 stars. Press RUN.");
     }
 
-    // Same, then runs it - one key to take a level from empty to solved.
+
     public void AutoSolveAndRun()
     {
         if (_isRunning) return;
@@ -262,26 +239,24 @@ public class GameController : MonoBehaviour
 
     List<CommandToken> SolutionForCurrentLevel()
     {
-        // Challenge maps were generated with their solution attached.
         var data = _level.GetComponent<ChallengeLevelData>();
         if (data != null && data.Map != null) return new List<CommandToken>(data.Map.Solution);
 
-        // Beginner levels are hand-authored, so solve the grid now. Levels that
-        // have not unlocked loops yet get the flat route instead of a LOOP block.
+
         var grid = _level.BuildGridState(out _, out _);
         return ChallengeGenerator.SolveGrid(grid, _level.allowLoops);
     }
 
     public void ResetSave()
     {
-        if (_isRunning || _challenge) return; // challenge runs never touch the save
+        if (_isRunning || _challenge) return;
         ProgressManager.ResetAll();
         AchievementManager.ResetAll();
-        LoadLevel(0); // re-arms the tutorial via its OnLevelLoaded hook
+        LoadLevel(0); 
         ui.SetStatus("Save data reset. Starting over in Sequence Valley.");
     }
 
-    // ---------------- Command queue (public methods = OnClick targets) ----------------
+    // ---------------- Command queue ----------------
 
     public void AddMoveForward() => AppendToken(CommandToken.Simple(CommandType.MoveForward));
     public void AddTurnLeft() => AppendToken(CommandToken.Simple(CommandType.TurnLeft));
@@ -289,12 +264,11 @@ public class GameController : MonoBehaviour
     public void AddIfObstacle() => AppendToken(CommandToken.Simple(CommandType.IfObstacle));
     public void AddIfClear() => AppendToken(CommandToken.Simple(CommandType.IfClear));
 
-    // The loop count is set per button in the Inspector's OnClick() argument.
+  
     public void AddLoop(int count) => AppendToken(CommandToken.Loop(count));
 
     public void Run() => StartCoroutine(RunSequence());
 
-    // RETRY button on the fail panel: close it and let the player adjust the queue.
     public void Retry()
     {
         if (_isRunning) return;
@@ -304,13 +278,12 @@ public class GameController : MonoBehaviour
         ui.SetStatus("Adjust your sequence, then press RUN again.");
     }
 
-    // Pause menu: reload the current level from scratch (clears the queue).
     public void RestartLevel()
     {
         LoadLevel(_levelIndex);
     }
 
-    // RETURN button on the fail panel: back to the main menu scene.
+
     public void ReturnToMenu()
     {
         if (Application.CanStreamedLevelBeLoaded("MainMenu"))
@@ -422,7 +395,6 @@ public class GameController : MonoBehaviour
         }
 
         _isRunning = true;
-        _attempts++;
         ui.HideResultPanels();
 
         var state = _level.BuildGridState(out var start, out var facing);
@@ -442,11 +414,8 @@ public class GameController : MonoBehaviour
             bool bonus = _queue.Count <= _level.optimalTokens;
             bool isLast = _levelIndex == levels.Length - 1;
             int stars = 1 + (bonus ? 1 : 0) + (_failedThisLevel ? 0 : 1);
-            if (_challenge && _hintUsedThisMap) stars = Mathf.Min(stars, 2); // hints cap at 2 stars
+            if (_challenge && _hintUsedThisMap) stars = Mathf.Min(stars, 2);
 
-            // Challenge XP is performance-scaled and never touches completion
-            // state: the maps are replayable, so the reward has to come from how
-            // well the map was solved, not merely that it was.
             int gained;
             if (_challenge)
             {
@@ -472,11 +441,8 @@ public class GameController : MonoBehaviour
             PlayWinEffect();
             ui.SetStatusGood("SYSTEM RESTORED!" + (bonus ? "  (optimal solution!)" : ""));
             ui.ShowWin(stars, gained, isLast, msg);
-            ScanQueue(out bool wLoop, out bool wIf);
-            AnalyticsLogger.LogRun(_challenge, _levelIndex, _level.levelName, "win", _attempts,
-                Time.time - _levelStartTime, _queue.Count, _level.optimalTokens, wLoop, wIf, _hintTier, stars);
             if (!_challenge) EvaluateAchievements(bonus, isLast);
-            UnlockToast.CheckCodex(); // codex rules may have flipped with this win
+            UnlockToast.CheckCodex(); 
         }
         else if (result.Failed)
         {
@@ -484,9 +450,6 @@ public class GameController : MonoBehaviour
             yield return avatar.PlayFail();
             ui.SetStatusBad($"ERROR: {result.FailureReason}.");
             ui.ShowFail($"Oops! {result.FailureReason}.", FailTip());
-            ScanQueue(out bool fLoop, out bool fIf);
-            AnalyticsLogger.LogRun(_challenge, _levelIndex, _level.levelName, "fail_crash", _attempts,
-                Time.time - _levelStartTime, _queue.Count, _level.optimalTokens, fLoop, fIf, _hintTier, 0);
             if (!_challenge) RegisterFailAchievements();
         }
         else
@@ -494,30 +457,14 @@ public class GameController : MonoBehaviour
             _failedThisLevel = true;
             ui.SetStatusBad("The beacon was not reached.");
             ui.ShowFail("AXIOM's sequence ended before reaching the beacon.", FailTip());
-            ScanQueue(out bool sLoop, out bool sIf);
-            AnalyticsLogger.LogRun(_challenge, _levelIndex, _level.levelName, "fail_incomplete", _attempts,
-                Time.time - _levelStartTime, _queue.Count, _level.optimalTokens, sLoop, sIf, _hintTier, 0);
             if (!_challenge) RegisterFailAchievements();
         }
 
         _isRunning = false;
     }
 
-    // Which constructs the current queue uses (analytics + achievements share this).
-    void ScanQueue(out bool usedLoop, out bool usedIf)
-    {
-        usedLoop = false; usedIf = false;
-        foreach (var t in _queue)
-        {
-            if (t.Type == CommandType.LoopStart) usedLoop = true;
-            if (t.Type == CommandType.IfObstacle || t.Type == CommandType.IfClear) usedIf = true;
-        }
-    }
+    // ---------------- Challenge hints----------------
 
-    // ---------------- Challenge hints (see Docs/ChallengeMode-Plan.md) ----------------
-
-    // Beginner keeps its authored tip; challenge hides tips but offers a free
-    // hint after two failed runs on the same map (fairness backstop).
     string FailTip()
     {
         if (!_challenge) return _level.hint;
@@ -529,8 +476,6 @@ public class GameController : MonoBehaviour
             : "No tips in Challenge Mode. Trace the route before you run.";
     }
 
-    // HINT button (OnClick). Escalating ladder: route glow -> program shape ->
-    // first commands. Costs one token (or the free hint) and caps the map at 2 stars.
     public void UseHint()
     {
         if (!_challenge || _isRunning) return;
@@ -573,8 +518,8 @@ public class GameController : MonoBehaviour
         }
 
         _hintTier++;
-        _runHints++;             // run total, for the summary
-        _hintUsedThisMap = true; // star cap
+        _runHints++;         
+        _hintUsedThisMap = true; 
         if (free) _freeHint = false; else _hintTokens--;
         UpdateHintLabel();
     }
@@ -601,7 +546,6 @@ public class GameController : MonoBehaviour
 
     // ---------------- Achievements ----------------
 
-    // Checks every unlock condition after a successful run and announces new ones.
     void EvaluateAchievements(bool bonus, bool isLast)
     {
         bool usedTurn = false, usedLoop = false, usedIf = false, nested = false;
@@ -659,7 +603,6 @@ public class GameController : MonoBehaviour
             ui.SetStatusGood("ACHIEVEMENT UNLOCKED: " + string.Join(", ", unlocked));
     }
 
-    // Failure-side achievement (Bug Squasher: 10 total failed runs).
     void RegisterFailAchievements()
     {
         int fails = AchievementManager.RegisterFail();
@@ -668,6 +611,6 @@ public class GameController : MonoBehaviour
             ui.SetStatus("ACHIEVEMENT UNLOCKED: " + AchievementManager.Defs[11].Name);
             UnlockToast.Announce("ACHIEVEMENT UNLOCKED", AchievementManager.Defs[11].Name, UnlockToast.AchievementGold);
         }
-        UnlockToast.CheckCodex(); // the Debugging codex page unlocks on the first fail
+        UnlockToast.CheckCodex(); 
     }
 }

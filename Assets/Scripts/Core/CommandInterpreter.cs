@@ -1,5 +1,3 @@
-// Codex World — Command Interpreter 
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,7 +18,7 @@ public enum Facing { North, East, South, West }
 public struct CommandToken
 {
     public CommandType Type;
-    public int LoopCount; // only used when Type == LoopStart
+    public int LoopCount; 
 
     public static CommandToken Simple(CommandType type) => new CommandToken { Type = type };
     public static CommandToken Loop(int count) => new CommandToken { Type = CommandType.LoopStart, LoopCount = count };
@@ -38,7 +36,7 @@ public class GridState
     public bool InBounds(Vector2Int cell) =>
         cell.x >= 0 && cell.x < Width && cell.y >= 0 && cell.y < Height;
 
-    // A cell is blocked if it holds a corrupted block or lies outside the grid.
+  
     public bool IsBlocked(Vector2Int cell) => !InBounds(cell) || Obstacles.Contains(cell);
 }
 
@@ -48,12 +46,11 @@ public class ExecutionResult
     public bool Failed;
     public string FailureReason;
     public List<string> Log = new List<string>();
-    // One snapshot per state-changing step (move/turn), in order — used by visual playback.
+    // One snapshot per state-changing step (move/turn)
     public List<(Vector2Int pos, Facing facing)> Snapshots = new List<(Vector2Int, Facing)>();
 }
 
-// Tree nodes produced by parsing the flat token list — this is what makes nested
-// LOOP/IF blocks executable without ambiguity about where a block ends.
+// Tree nodes produced by parsing the flat token list 
 public abstract class Node { }
 public class LeafNode : Node { public CommandType Type; }
 public class LoopNode : Node { public int Count; public List<Node> Body; }
@@ -94,8 +91,7 @@ public static class CommandInterpreter
         return state.IsBlocked(ahead);
     }
 
-    // Recursive-descent parse of a flat token list into a tree of Nodes.
-    // LOOP_START/LOOP_END and IF_OBSTACLE|IF_CLEAR/IF_END are treated as bracketed blocks.
+    // Recursive-descent parse of a flat token list into a tree of Node
     public static List<Node> Parse(List<CommandToken> tokens)
     {
         int i = 0;
@@ -111,7 +107,7 @@ public static class CommandInterpreter
 
             if (t.Type == CommandType.LoopEnd || t.Type == CommandType.IfEnd)
             {
-                // Caller consumes this terminator — return control without advancing past it here.
+                // Caller consumes this terminator
                 return result;
             }
 
@@ -149,8 +145,7 @@ public static class CommandInterpreter
         return result;
     }
 
-    // Returns false to signal "stop executing" (propagates up through nested loops/conditionals).
-    // Execution halts on failure OR as soon as the goal is reached.
+    // Returns false to signal stop executing
     static bool Execute(List<Node> nodes, GridState state, ExecutionResult result)
     {
         foreach (var node in nodes)
@@ -215,7 +210,7 @@ public static class CommandInterpreter
             if (state.Position == state.GoalPosition)
             {
                 result.ReachedGoal = true;
-                return false; // goal reached — halt execution immediately
+                return false; // goal reached 
             }
         }
         return true;

@@ -1,24 +1,11 @@
-// Codex World — Contextual tutorial lessons (scene-authored)
-// Just-in-time onboarding: each lesson appears once, exactly when its concept
-// first becomes available, with a pulsing highlight over the button to press.
-//   Basics (fresh save, level 1):  MOVE -> queue idea -> RUN      (cw_tutorial_done)
-//   Loops (first allowLoops level): LOOP x2 -> body -> END BLOCK  (cw_tut_loops)
-//   Ifs (first allowConditionals level): IF -> body -> END BLOCK  (cw_tut_ifs)
-// GameController calls OnLevelLoaded() on every level load; ResetSave clears
-// the flags so a fresh save replays all lessons. Listeners are added at
-// runtime on purpose — the Inspector-authored OnClick lists stay untouched.
-
 using UnityEngine;
 using UnityEngine.UI;
 
 public class TutorialGuide : MonoBehaviour
 {
-    [Header("References")]
     public GameUI ui;
-    [Tooltip("Object toggled on/off (tip box + highlight).")]
     public GameObject panelRoot;
     public Text tipText;
-    [Tooltip("Pulsing box moved over the button the player should press.")]
     public RectTransform highlight;
 
     enum Lesson { None, Basics, Loops, Ifs }
@@ -35,7 +22,6 @@ public class TutorialGuide : MonoBehaviour
 
     static bool Done(string key) => PlayerPrefs.GetInt(key, 0) == 1;
 
-    // Called by GameController on every level load (including after ResetSave).
     public void OnLevelLoaded(LevelDefinition level, bool challenge)
     {
         StopLesson();
@@ -76,14 +62,10 @@ public class TutorialGuide : MonoBehaviour
         var target = TargetFor(step);
         if (highlight != null)
         {
-            // With no target the highlight has nothing to point at. It must be
-            // hidden rather than left where it was: the panel is switched on
-            // regardless, so a stale highlight would otherwise sit on screen as
-            // an unexplained empty rectangle.
+  
             highlight.gameObject.SetActive(target != null);
             if (target != null)
             {
-                // Buttons are authored with a top-left pivot - center on the rect.
                 var rt = (RectTransform)target.transform;
                 highlight.position = rt.TransformPoint(rt.rect.center);
                 highlight.sizeDelta = rt.rect.size + new Vector2(16, 16);

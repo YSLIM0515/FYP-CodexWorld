@@ -1,17 +1,9 @@
-// Codex World — Challenge run summary
-// Challenge mode writes no progress and no achievements by design, so without
-// this panel a completed run leaves nothing behind. Shown after the last map is
-// cleared: maps cleared, stars earned, hints spent, run time, and the run seed
-// (the seed is what makes a run reproducible — useful for comparing playtests).
-
 using UnityEngine;
 using UnityEngine.UI;
 
 public class ChallengeSummary : MonoBehaviour
 {
-    [Tooltip("Object shown/hidden. Defaults to this GameObject.")]
     public GameObject panelRoot;
-
     public Text titleText;
     public Text mapsText;
     public Text starsText;
@@ -25,9 +17,6 @@ public class ChallengeSummary : MonoBehaviour
     static readonly Color GradeA = new Color(0.5f, 0.9f, 1f);
     static readonly Color GradeB = new Color(0.75f, 0.8f, 0.88f);
 
-    // No Awake-hide here: the panel is authored inactive in the scene, and an
-    // inactive object defers Awake until the first SetActive(true) — which would
-    // fire Hide() the instant Show() reveals it.
 
     public void Hide()
     {
@@ -50,7 +39,6 @@ public class ChallengeSummary : MonoBehaviour
             int s = Mathf.FloorToInt(seconds % 60f);
             timeText.text = $"{m}:{s:00}";
         }
-        // The seed reproduces this exact run — handy when comparing playtests.
         if (seedText != null) seedText.text = $"SEED {seed:X}";
 
         if (gradeText != null)

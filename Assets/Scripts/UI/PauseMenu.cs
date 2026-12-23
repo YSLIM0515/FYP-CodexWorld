@@ -1,28 +1,12 @@
-// Codex World — Pause menu (scene-authored)
-// ESC toggles this overlay during gameplay and pauses the game behind it
-// (Time.timeScale = 0). Buttons (wired via OnClick() in the Inspector):
-//   Resume              — close and unpause
-//   Restart Level       — reload the current level from scratch
-//   Settings            — open the shared SettingsPanel on top (stays paused)
-//   Return to Main Menu — unpause and load the MainMenu scene
-// ESC while the settings overlay is open closes settings first.
-// Uses the new Input System.
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class PauseMenu : MonoBehaviour
 {
-    [Header("Root (the object shown/hidden)")]
-    [Tooltip("Object toggled on/off when opening/closing. Defaults to this GameObject.")]
     public GameObject panelRoot;
-
-    [Header("Scene references")]
     public GameController controller;
     public SettingsPanel settingsPanel;
-
-    [Header("Buttons")]
     public Button resumeButton;
     public Button restartButton;
     public Button settingsButton;
@@ -40,8 +24,6 @@ public class PauseMenu : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
-
-        // ESC closes the settings overlay first if it is on top.
         if (settingsPanel != null && settingsPanel.panelRoot != null && settingsPanel.panelRoot.activeSelf)
         {
             settingsPanel.Close();
@@ -51,7 +33,6 @@ public class PauseMenu : MonoBehaviour
         else Open();
     }
 
-    // ---------------- OnClick targets ----------------
 
     public void Open()
     {
@@ -75,7 +56,7 @@ public class PauseMenu : MonoBehaviour
 
     public void OpenSettings()
     {
-        if (settingsPanel != null) settingsPanel.Open(); // game stays paused behind it
+        if (settingsPanel != null) settingsPanel.Open(); 
     }
 
     public void ReturnToMenu()

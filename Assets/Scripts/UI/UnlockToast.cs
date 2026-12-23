@@ -1,12 +1,3 @@
-// Codex World — Unlock toast banner
-// Slide-in banner announcing achievement and codex unlocks the moment they
-// happen, instead of leaving them to be discovered in the menus. Achievements
-// call Announce() directly (AchievementManager.Unlock returns true exactly
-// once). Codex entries unlock by rule, not by event, so CheckCodex() diffs the
-// live rules against a seen-set in PlayerPrefs (cw_codex_seen_{i}); the first
-// ever check only records the current state (cw_codex_base) so an existing
-// save is not spammed with old entries.
-
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

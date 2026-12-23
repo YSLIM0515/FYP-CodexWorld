@@ -4,8 +4,6 @@ Educational puzzle adventure game teaching programming fundamentals — sequence
 conditionals — through command-queue puzzles. The player programs a robot to reach a data
 beacon by queueing commands, then runs the sequence and watches it execute. 
 
-**Unity 6000.5.1f1**, Universal Render Pipeline.
-
 ## Running the project
 
 1. Open the project in Unity **6000.5.1f1**.
@@ -61,9 +59,6 @@ are what carry progression past level 1.
   level 1, loops when loops unlock, conditionals when they unlock.
 - **Unlock toasts** — achievements and new codex entries announce themselves the moment they
   unlock instead of waiting to be discovered in a menu.
-- **Analytics** — every run is appended to `codexworld_analytics.csv` in
-  `Application.persistentDataPath` (mode, level, result, attempt, time, tokens, whether loops
-  or conditionals were used, hints, stars) for evaluating the game with real playtest data.
 
 All progress persists through `PlayerPrefs` under `cw_*` keys. **Reset Save** in the in-game
 menu clears everything, including tutorial and codex-toast flags, so a fresh run behaves like
@@ -120,7 +115,6 @@ generator scripts (the old builder tooling has been removed).
 - `Game/GodViewCamera.cs` — orbiting top-down camera (new Input System).
 - `Game/ProgressManager.cs` — XP, completion, stars, unlock persistence.
 - `Game/AchievementManager.cs` — 18 achievement definitions and unlock state.
-- `Game/AnalyticsLogger.cs` — CSV playtest logging.
 - `Game/ColorBlindMode.cs` — accessibility repaint of the gameplay-critical colours.
 
 **UI**
@@ -148,19 +142,3 @@ generator scripts (the old builder tooling has been removed).
   on colour alone (WCAG 1.4.1). In colour-blind mode the red/green pair also becomes
   amber/cyan, matching the board.
 
-## Asset licences
-
-The UI uses Unity's built-in font. An earlier pixel font (`pixel.ttf`, FontStruct licence:
-non-commercial, **no redistribution**) has been removed from the project, but it is still in
-the git history. **Keep this repository private**, or rewrite that history first, if it ever
-needs to go public.
-
-## Known gaps
-
-- The **language dropdown** in Settings is saved but not applied — no localisation strings
-  exist yet, so the options are placeholders.
-
-## Documentation
-
-- `Docs/ChallengeMode-Plan.md` — challenge mode design: difficulty model, archetypes, the
-  dual-optimal budget rule, and the hint system.

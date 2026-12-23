@@ -1,19 +1,3 @@
-// Codex World — Colour-blind mode
-// The default board is hard to read with red-green colour blindness (~8% of
-// males): the goal beacon is green and sits on green grass, and the violet
-// obstacles read as murky grey. This repaints the three gameplay-critical
-// elements onto a blue/orange axis, which survives every common form of colour
-// vision deficiency, and separates them by brightness as well as hue so the
-// board still reads in full monochromacy:
-//
-//   obstacles (avoid)  -> bright amber, warm and light
-//   goal      (reach)  -> bright cyan, cool and light
-//   ground / decor     -> desaturated, so nothing competes with the two above
-//
-// Renderer.material is used deliberately: it instances the material, so the
-// shared .mat assets on disk are never modified. Originals are cached and
-// restored when the toggle goes off.
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -43,16 +27,13 @@ public static class ColorBlindMode
         _on = on;
         if (on) PaintScene();
 
-        // The status line encodes success/failure partly by colour, so it has to
-        // repaint in both directions — not just when the mode is switched on.
         var ui = Object.FindAnyObjectByType<GameUI>();
         if (ui != null) ui.RefreshStatus();
     }
 
     static void PaintScene()
     {
-        // Obstacles: recolour the body and hand the pulse a new glow colour so
-        // CorruptedBlock keeps animating in amber instead of violet.
+
         foreach (var block in Object.FindObjectsByType<CorruptedBlock>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
         {
             if (!_savedGlow.ContainsKey(block)) _savedGlow[block] = block.glowColor;
@@ -68,8 +49,6 @@ public static class ColorBlindMode
                 Paint(r, GoalColor, GoalColor * 0.55f);
         }
 
-        // Ground and decor: pull the saturation down so the amber and cyan read
-        // as the only meaningful colours on the board.
         foreach (var level in Object.FindObjectsByType<LevelDefinition>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             foreach (var child in new[] { "Tiles", "Decor" })
             {
@@ -80,7 +59,6 @@ public static class ColorBlindMode
             }
     }
 
-    // Re-applies the current setting; call after new level objects appear.
     public static void Refresh() => Apply(_on);
 
     static void Paint(Renderer r, Color baseColor, Color emission)
@@ -105,7 +83,6 @@ public static class ColorBlindMode
         if (m == null || !m.HasProperty("_BaseColor")) return;
         Cache(r, m);
         var c = m.GetColor("_BaseColor");
-        // Desaturate toward luminance, then cool it slightly.
         float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
         var flat = Color.Lerp(c, new Color(lum, lum, lum, c.a), 0.55f);
         m.SetColor("_BaseColor", new Color(flat.r * tint.r, flat.g * tint.g, flat.b * tint.b, c.a));

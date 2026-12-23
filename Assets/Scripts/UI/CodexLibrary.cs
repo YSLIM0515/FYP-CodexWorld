@@ -1,9 +1,3 @@
-// Codex World — The Codex: guidebook content & unlock rules
-// Eight "recovered pages" that connect the game's commands to real programming
-// concepts and industry examples. Pages unlock as the player meets each
-// concept (progressive disclosure, like the tutorial). Icon indexes point into
-// the ACH_Icon_* sprites on AchievementUI.png so the art style stays unified.
-
 using UnityEngine;
 
 public static class CodexLibrary

@@ -1,19 +1,13 @@
-// Codex World — Corrupted data block / virus crystal (obstacle look)
-
-
 using UnityEngine;
 
 [RequireComponent(typeof(CellMarker))]
 public class CorruptedBlock : MonoBehaviour
 {
-    [Header("Corruption glow")]
     public Renderer[] bodyRenderers;
     public Color glowColor = new Color(0.72f, 0.25f, 1f);
     public float minGlow = 0.2f;
     public float maxGlow = 0.5f;
     public float pulseSpeed = 1.3f;
-
-    [Header("Idle motion")]
     public float hoverHeight = 0.05f;
     public float hoverSpeed = 1.2f;
     public float spinDegreesPerSecond = 10f;
@@ -55,8 +49,6 @@ public class CorruptedBlock : MonoBehaviour
         transform.Rotate(Vector3.up, spinDegreesPerSecond * Time.deltaTime, Space.World);
     }
 
-    // Reshuffle the existing crystal shards for per-obstacle variety. Used by the
-    // challenge level builder so cloned obstacles are not identical copies.
     public void Randomize(int seed)
     {
         var crystal = transform.Find("Crystal");
@@ -71,7 +63,7 @@ public class CorruptedBlock : MonoBehaviour
         {
             var shard = crystal.GetChild(i);
             bool main = i == 0;
-            bool show = main || rng.NextDouble() > 0.22;   // occasionally drop a shard
+            bool show = main || rng.NextDouble() > 0.22;   
             shard.gameObject.SetActive(show);
             if (!show) continue;
 

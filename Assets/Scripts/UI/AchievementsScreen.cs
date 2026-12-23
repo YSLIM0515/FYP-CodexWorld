@@ -1,45 +1,27 @@
-// Codex World — Achievements screen (scene-authored, live)
-// Full-screen overlay showing the 18 achievements in Bronze/Silver/Gold tier
-// rows. All cards are locked by default; AchievementManager persists unlocks
-// and Refresh() restyles every card, the overall progress bar, tier counts and
-
-
 using UnityEngine;
 using UnityEngine.UI;
 
 public class AchievementsScreen : MonoBehaviour
 {
-    [Header("Root (the object shown/hidden)")]
-    [Tooltip("Object toggled on/off when opening/closing. Defaults to this GameObject.")]
     public GameObject panelRoot;
-
-    [Header("Overall progress")]
     public Image progressFill;
     public Text progressLabel;
     public Text fractionLabel;
-
-    [Header("Cards & tiers ")]
     public AchievementCard[] cards;
-    public Text[] tierCounts;            // Bronze / Silver / Gold "n / 6"
-    [Tooltip("Icon sprites in AchievementManager.Defs order (for the recent panel).")]
+    public Text[] tierCounts;            // Bronze / Silver / Gold 
     public Sprite[] icons;
-
-    [Header("Recently Unlocked slots")]
-    [Tooltip("\"Nothing unlocked yet\" hint - hidden once anything is unlocked.")]
     public GameObject recentEmptyHint;
     public GameObject[] recentRoots;
     public Image[] recentIcons;
     public Text[] recentNames;
     public Text[] recentDescs;
     public Text[] recentTimes;
-
-    [Header("Buttons")]
     public Button backButton;
     public Button viewAllButton;
 
     void Awake() => Hide();
 
-    // Opened from the main menu (OnClick) — always shows current saved state.
+    // Opened from the main menu 
     public void Open()
     {
         Refresh();

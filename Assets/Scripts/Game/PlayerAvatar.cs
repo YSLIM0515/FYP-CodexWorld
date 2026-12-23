@@ -1,23 +1,11 @@
-// Codex World — AXIOM avatar (scene-authored)
-// AXIOM is a real object in the hierarchy; edit its meshes/materials directly
-// in the Scene view. This component only plays back interpreter snapshots and
-// the win/fail feedback animations.
-
 using System.Collections;
 using UnityEngine;
 
 public class PlayerAvatar : MonoBehaviour
 {
-    [Header("Playback")]
-    [Tooltip("Seconds AXIOM takes to move one tile.")]
     public float moveDuration = 0.32f;
-    [Tooltip("Seconds AXIOM takes to rotate 90 degrees.")]
     public float turnDuration = 0.18f;
-    [Tooltip("Height of the hop when moving between tiles.")]
     public float hopHeight = 0.25f;
-
-    [Header("References")]
-    [Tooltip("Body renderer used for the win/fail emission flash.")]
     public Renderer bodyRenderer;
 
     Material _bodyMat;
@@ -27,14 +15,14 @@ public class PlayerAvatar : MonoBehaviour
     {
         if (bodyRenderer != null)
         {
-            _bodyMat = bodyRenderer.material; // per-instance copy, safe to tint at runtime
+            _bodyMat = bodyRenderer.material; 
             _baseEmission = _bodyMat.HasProperty("_EmissionColor")
                 ? _bodyMat.GetColor("_EmissionColor") : Color.black;
         }
     }
 
     public static Vector3 GridToWorld(Vector2Int cell) => new Vector3(cell.x, 0f, cell.y);
-    static float YawOf(Facing facing) => 90f * (int)facing; // North=0, East=90, South=180, West=270
+    static float YawOf(Facing facing) => 90f * (int)facing; 
 
     public void SnapTo(Vector2Int cell, Facing facing)
     {
@@ -44,7 +32,6 @@ public class PlayerAvatar : MonoBehaviour
         if (_bodyMat != null) _bodyMat.SetColor("_EmissionColor", _baseEmission);
     }
 
-    // Animates one snapshot: rotates first if facing changed, then hops to the new cell.
     public IEnumerator AnimateTo(Vector2Int cell, Facing facing)
     {
         var targetRot = Quaternion.Euler(0f, YawOf(facing), 0f);

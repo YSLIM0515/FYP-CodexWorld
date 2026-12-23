@@ -1,30 +1,18 @@
-// Codex World — Game mode select (scene-authored)
-// Opened by the PLAY button. BEGINNER MODE is the original 9-level journey;
-// CHALLENGE MODE unlocks once every beginner level is completed (reusing the
-// achievements padlock UI while locked). The chosen mode is saved to the
-// cw_mode PlayerPrefs key (0 = beginner, 1 = challenge) so the game scene can
-// branch on it when challenge content lands. Buttons wired via OnClick() lists.
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GameModeScreen : MonoBehaviour
 {
-    [Header("Root (the object shown/hidden)")]
     public GameObject panelRoot;
-
-    [Header("Mode cards")]
     public Button beginnerButton;
     public Button challengeButton;
     public Image challengeFrame;
     public Sprite challengeLockedFrame;     // grey achievements frame
     public Sprite challengeUnlockedFrame;   // gold achievements frame
     public Image challengeIcon;
-    public GameObject challengePadlock;     // reused ACH_Lock sprite
+    public GameObject challengePadlock;    
     public Text challengeHint;
-
-    [Header("Buttons")]
     public Button backButton;
 
     const string GameScene = "CodexWorld";
@@ -33,7 +21,6 @@ public class GameModeScreen : MonoBehaviour
 
     void Awake() => Hide();
 
-    // Challenge opens only after the whole beginner journey is finished.
     public static bool ChallengeUnlocked
     {
         get
@@ -44,7 +31,6 @@ public class GameModeScreen : MonoBehaviour
         }
     }
 
-    // PLAY button (OnClick).
     public void Open()
     {
         Refresh();
@@ -52,10 +38,8 @@ public class GameModeScreen : MonoBehaviour
         transform.SetAsLastSibling();
     }
 
-    // BACK button (OnClick).
     public void Close() => Hide();
 
-    // BEGINNER MODE card (OnClick) — the original game.
     public void PlayBeginner()
     {
         PlayerPrefs.SetInt("cw_mode", 0);
@@ -63,7 +47,6 @@ public class GameModeScreen : MonoBehaviour
         ScreenFader.LoadScene(GameScene);
     }
 
-    // CHALLENGE MODE card (OnClick) — interactable only once unlocked.
     public void PlayChallenge()
     {
         if (!ChallengeUnlocked) return;
